@@ -76,4 +76,6 @@ Check live with `curl http://<host>:11434/api/tags`. Snapshot only.
 
 ## Notes
 
-- `~/.ollama` was at 75 GB before the Q4/Q8 pulls and is at 91 GB after — but `ollama list` only shows 3 models. There are ~1000 blobs in `~/.ollama/models/blobs/` that no longer have manifests pointing at them (lost when older tagged models like `gemma:best`, `gemma4:26b`, `gemma4:latest` disappeared, possibly during the `brew reinstall` 0.20.2 → 0.24.0). Worth `ollama list`-then-prune sweep later if disk gets tight.
+- `~/.ollama` is at 91 GB across ~1000 blobs but only 3 models show in `ollama list`. The high blob count is legit, not orphans: `gemma4:26b-mlx-bf16` is an MLX-format model with 991 sharded weight files. Ran `scripts/clean-orphan-blobs.sh` on 2026-05-23 and it found zero orphans.
+- A few older tags (`gemma:best`, `gemma4:26b`, `gemma4:latest`) that showed up in early `ollama list` output disappeared after the `brew reinstall` 0.20.2 → 0.24.0. Their blobs were apparently either shared with surviving models (so the tag deletion freed nothing) or already cleaned up — no orphan trail left.
+- If disk gets tight: real lever is `ollama rm <model>`, not blob pruning. Biggest single win would be `ollama rm gemma4:26b-mlx-bf16` (51 GB) if MLX weights aren't being used.
